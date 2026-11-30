@@ -374,9 +374,12 @@ function renderFavoritesPicker(){
   provinces.forEach(provinceName=>{
    if(provinceName&&provinceName.toLocaleLowerCase('es')!==communityName.toLocaleLowerCase('es')){const sub=document.createElement('div');sub.className='beach-province';sub.textContent=provinceName;panel.appendChild(sub);}
    entries.filter(x=>x.community===communityName&&x.province===provinceName).sort((a,b)=>displayBeachName(a.name).localeCompare(displayBeachName(b.name),'es',{sensitivity:'base'})).forEach(entry=>{
-    const item=document.createElement('button');item.type='button';item.className='beach-option';item.textContent=displayBeachName(entry.name);
+    const row=document.createElement('div');row.className='favorite-entry-row';row.style.cssText='display:flex;align-items:center;gap:8px;padding:2px 6px 2px 0;';
+    const item=document.createElement('button');item.type='button';item.className='beach-option';item.textContent=displayBeachName(entry.name);item.style.cssText='flex:1;min-width:0;text-align:left;';
     item.addEventListener('click',()=>{list.value=entry.name;list.dispatchEvent(new Event('change'));toggle.textContent=displayBeachName(entry.name)+'　▾';panel.hidden=true;toggle.setAttribute('aria-expanded','false');});
-    panel.appendChild(item);
+    const remove=document.createElement('button');remove.type='button';remove.className='favorite-remove-button';remove.textContent='Quitar';remove.title='Quitar '+displayBeachName(entry.name)+' de favoritos';remove.setAttribute('aria-label','Quitar '+displayBeachName(entry.name)+' de favoritos');remove.style.cssText='flex:0 0 auto;padding:7px 11px;border:1px solid #c98b83;border-radius:8px;background:#fff7f5;color:#963d32;font-weight:700;cursor:pointer;';
+    remove.addEventListener('click',event=>{event.stopPropagation();favoriteBeaches=favoriteBeaches.filter(name=>name!==entry.name);saveFavoriteBeaches();refreshFavoriteControls();});
+    row.append(item,remove);panel.appendChild(row);
    });
   });
  });
