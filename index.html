@@ -473,10 +473,14 @@ async function searchOtherBeach(){
    const choice=document.createElement('button');choice.type='button';choice.className='secondary';choice.style.cssText='background:#e7f2ed;color:#145b50;border:1px solid #c7ddd3;text-align:left;margin:0;padding:11px;font-size:14px';
    choice.textContent=label;
    choice.addEventListener('click',()=>{
-    let name=item.name||String(item.label||'Playa localizada').split(',')[0];
+    let name=item.name||String(item.label||'Ubicación encontrada').split(',')[0];
     if(beaches[name]&&beachCoords[name]&&(Math.abs(beachCoords[name][0]-item.latitude)>.01||Math.abs(beachCoords[name][1]-item.longitude)>.01))name+=' ('+[item.admin1,item.country].filter(Boolean).join(', ')+')';
+    let detected=provinceForBeach(name,item.admin1);
+    const enteredProvince=detected||prompt('No he podido confirmar la provincia de esta playa. Indica su provincia para clasificarla correctamente (por ejemplo, Cádiz o Almería):','');
+    const province=normalizedProvince(enteredProvince);
+    if(!province||!provinceToCommunity[province]){results.innerHTML='<p class="notice">No se ha guardado la playa: necesitamos confirmar su provincia para incluirla en el grupo correcto.</p>';return;}
     beaches[name]={note:'Playa localizada · pendiente de validar',detail:'Ubicación encontrada mediante búsqueda geográfica. La orientación, la exposición, las corrientes, la marea y la dificultad de entrada/salida aún no están verificadas. La valoración es orientativa y prudente: comprueba el mar real desde la orilla.',risk:1};
-    beachCoords[name]=[item.latitude,item.longitude];beachProvince[name]=provinceForBeach(name,item.admin1)||'';
+    beachCoords[name]=[item.latitude,item.longitude];beachProvince[name]=province;
     // Toda playa nueva entra en el sistema automático, sin alterar el catálogo existente.
     if(!BUILT_IN_BEACH_NAMES.has(name))autoArrowBeachNames.add(name);
     try{const added=JSON.parse(localStorage.getItem(ADDED_BEACHES_KEY)||'{}');added[name]={coords:beachCoords[name].slice(),profile:beaches[name],province:beachProvince[name]};localStorage.setItem(ADDED_BEACHES_KEY,JSON.stringify(added));}catch(e){}
