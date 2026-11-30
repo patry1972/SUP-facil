@@ -118,6 +118,7 @@
 </div></details>
 <footer>SUP Fácil · versión de prueba v0.3.2 · panel manual plegable · mapa interactivo y previsión automática</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 window.addEventListener('error',function(e){
@@ -1286,4 +1287,95 @@ $('runManualTest').addEventListener('click',calculateManualTest);
  show('inicio');
 })();
 </script>
+
+<script>
+(function(){
+ const settings=document.getElementById('page-ajustes');
+ if(!settings||!window.supabase||!window.supabase.createClient)return;
+ const card=document.createElement('section');
+ card.className='card';
+ card.id='accountCard';
+ card.innerHTML=`
+  <h2>👤 Mi cuenta</h2>
+  <p class="profile">Accede con tu correo o con Google para utilizar SUP Fácil con tu cuenta.</p>
+  <div id="accountStatus" class="notice" role="status" aria-live="polite">Comprobando tu sesión…</div>
+  <div id="accountControls">
+   <div class="field"><label for="accountEmail">Correo electrónico</label><input id="accountEmail" type="email" autocomplete="email" placeholder="tu correo electrónico" style="width:100%;padding:12px;border:1px solid #bdcec7;border-radius:12px;font:inherit"></div>
+   <div class="field"><label for="accountPassword">Contraseña</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña" style="width:100%;padding:12px;border:1px solid #bdcec7;border-radius:12px;font:inherit"></div>
+   <button type="button" id="accountSignIn" style="margin:5px 0">Iniciar sesión</button>
+   <button type="button" id="accountSignUp" class="secondary" style="margin:5px 0;background:#e7f2ed;color:#145b50">Crear cuenta con correo</button>
+   <button type="button" id="accountGoogle" class="secondary" style="margin:5px 0;background:#e7f2ed;color:#145b50">Continuar con Google</button>
+  </div>
+  <button type="button" id="accountSignOut" hidden style="margin-top:10px">Cerrar sesión</button>
+  <p class="profile" style="margin-top:12px">Tus favoritos y playas guardadas en este dispositivo se mantienen como hasta ahora. La sincronización con tu cuenta se incorporará en el siguiente paso, sin borrar esos datos.</p>
+ `;
+ const manual=settings.querySelector('.manual-panel');
+ settings.insertBefore(card,manual||settings.children[1]||null);
+ const status=card.querySelector('#accountStatus');
+ const controls=card.querySelector('#accountControls');
+ const signOut=card.querySelector('#accountSignOut');
+ const email=card.querySelector('#accountEmail');
+ const password=card.querySelector('#accountPassword');
+ const client=window.supabase.createClient(
+  'https://kjlfbrccgptmrvrosslh.supabase.co',
+  'sb_publishable_4H5yHrpz0BuROjGlNG3zlA_pnb48lnM'
+ );
+ const redirectUrl=window.location.origin+window.location.pathname;
+ function showMessage(message,isError){
+  status.textContent=message;
+  status.style.background=isError?'#fff0ee':'#f1f6f3';
+  status.style.color=isError?'#9b241c':'#405751';
+ }
+ function renderSession(session){
+  const user=session&&session.user;
+  if(user){
+   showMessage('Sesión iniciada: '+(user.email||'cuenta de Google'),false);
+   controls.hidden=true;
+   signOut.hidden=false;
+  }else{
+   showMessage('No has iniciado sesión. Puedes entrar o crear una cuenta.',false);
+   controls.hidden=false;
+   signOut.hidden=true;
+  }
+ }
+ function credentials(){
+  const mail=email.value.trim(),pass=password.value;
+  if(!mail||!pass){showMessage('Escribe tu correo electrónico y tu contraseña.',true);return null;}
+  if(pass.length<6){showMessage('La contraseña debe tener al menos 6 caracteres.',true);return null;}
+  return {email:mail,password:pass};
+ }
+ card.querySelector('#accountSignIn').addEventListener('click',async()=>{
+  const values=credentials();if(!values)return;
+  showMessage('Iniciando sesión…',false);
+  const {data,error}=await client.auth.signInWithPassword(values);
+  if(error){showMessage('No se pudo iniciar sesión: '+error.message,true);return;}
+  renderSession(data.session);
+ });
+ card.querySelector('#accountSignUp').addEventListener('click',async()=>{
+  const values=credentials();if(!values)return;
+  showMessage('Creando tu cuenta…',false);
+  const {data,error}=await client.auth.signUp({email:values.email,password:values.password,options:{emailRedirectTo:redirectUrl}});
+  if(error){showMessage('No se pudo crear la cuenta: '+error.message,true);return;}
+  if(data.session)renderSession(data.session);
+  else showMessage('Cuenta creada. Revisa tu correo y confirma la dirección antes de iniciar sesión.',false);
+ });
+ card.querySelector('#accountGoogle').addEventListener('click',async()=>{
+  showMessage('Abriendo el acceso con Google…',false);
+  const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirectUrl}});
+  if(error)showMessage('No se pudo iniciar con Google: '+error.message,true);
+ });
+ signOut.addEventListener('click',async()=>{
+  showMessage('Cerrando sesión…',false);
+  const {error}=await client.auth.signOut();
+  if(error){showMessage('No se pudo cerrar la sesión: '+error.message,true);return;}
+  renderSession(null);
+ });
+ client.auth.onAuthStateChange((_event,session)=>renderSession(session));
+ client.auth.getSession().then(({data,error})=>{
+  if(error)showMessage('No se pudo comprobar la sesión: '+error.message,true);
+  else renderSession(data.session);
+ });
+})();
+</script>
+
 </body></html>
