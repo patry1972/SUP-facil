@@ -135,7 +135,7 @@ const $=id=>document.getElementById(id);const sel=$('beach');
 const beachProvince={
 'Las Doradas':'Málaga','Torre del Pino':'Málaga','La Herradura / Cotobro':'Granada','Marina del Este':'Granada','Punta de la Mona':'Granada','Playa de Calabajío (Almuñécar)':'Granada','Playa Cabria':'Granada','Las Alberquillas (Maro)':'Málaga','Los Boliches (Fuengirola)':'Málaga','El Bombo (Mijas)':'Málaga','Maro (Málaga)':'Málaga','Playa del Castillo (Fuengirola)':'Málaga',
 'Playa del Cañuelo':'Málaga','Playa Cabopino':'Málaga','Cala Domingos':'Mallorca','Cala Murada (Mallorca)':'Mallorca','Cala San Vicent':'Mallorca','Cala Serena':'Mallorca','Caló des Borgit':'Mallorca','Cala Torta':'Mallorca','Cala Bota':'Mallorca','Cala Mitjana':'Mallorca','Portocolom':'Mallorca'};
-function cleanLegacyBeachName(name){return String(name||'').replace(/^Consulta temporal:\s*/i,'').replace(/\s*(?:[·–-]\s*)?\(?Playa temporal\)?\s*$/i,'').trim();}
+function cleanLegacyBeachName(name){return String(name||'').replace(/^Consulta temporal:\s*/i,'').replace(/\s*(?:[·–-]\s*)?\(?Playa temporal\)?\s*$/i,'').replace(/\s*\([^()]*,\s*España\)\s*$/i,'').trim();}
 const provinceToCommunity={
 'Almería':'Andalucía','Cádiz':'Andalucía','Córdoba':'Andalucía','Granada':'Andalucía','Huelva':'Andalucía','Jaén':'Andalucía','Málaga':'Andalucía','Sevilla':'Andalucía',
 'Huesca':'Aragón','Teruel':'Aragón','Zaragoza':'Aragón',
@@ -158,7 +158,7 @@ const provinceToCommunity={
 };
 const communityNames=new Set(Object.values(provinceToCommunity).concat(['Andalucía','Aragón','Canarias','Cantabria','Castilla-La Mancha','Castilla y León','Cataluña','Comunidad Valenciana','Extremadura','Galicia','La Rioja','Comunidad de Madrid','Región de Murcia','Navarra','País Vasco','Ceuta','Melilla','Asturias','Illes Balears']));
 const beachProvinceOverrides={
-'Bolonia':'Cádiz','Playa de los Genoveses':'Almería','Playa de Torreblanca':'Málaga','benalmadena':'Málaga','Benalmádena':'Málaga','nerja':'Málaga','Nerja':'Málaga','Playa de la Polea':'Asturias','Playa de la Cruz':'Alicante','Playa de La Mata':'Alicante','Cala Domingos':'Mallorca','Cala Murada (Mallorca)':'Mallorca','Cala San Vicent':'Mallorca','Cala Serena':'Mallorca','Caló des Borgit':'Mallorca','Cala Torta':'Mallorca','Cala Bota':'Mallorca','Cala Mitjana':'Mallorca','Portocolom':'Mallorca',
+'Bolonia':'Cádiz','Playa de los Genoveses':'Almería','Playa de Mónsul':'Almería','Playa de Monsul':'Almería','Mónsul':'Almería','Monsul':'Almería','Playa de Torreblanca':'Málaga','benalmadena':'Málaga','Benalmádena':'Málaga','nerja':'Málaga','Nerja':'Málaga','Playa de la Polea':'Asturias','Playa de la Cruz':'Alicante','Playa de La Mata':'Alicante','Cala Domingos':'Mallorca','Cala Murada (Mallorca)':'Mallorca','Cala San Vicent':'Mallorca','Cala Serena':'Mallorca','Caló des Borgit':'Mallorca','Cala Torta':'Mallorca','Cala Bota':'Mallorca','Cala Mitjana':'Mallorca','Portocolom':'Mallorca',
 'Playa de Calabajío (Almuñécar)':'Granada','Playa Cabria':'Granada','La Herradura / Cotobro':'Granada','Marina del Este':'Granada','Punta de la Mona':'Granada','Las Alberquillas (Maro)':'Málaga','Maro (Málaga)':'Málaga'
 };
 function normalizedProvince(value){const raw=String(value||'').trim();if(!raw)return '';const aliases={'Islas Baleares':'Illes Balears','Baleares':'Illes Balears','Ibiza':'Eivissa','València':'Valencia','Castelló':'Castellón','Araba':'Álava','Bizkaia':'Vizcaya','Gipuzkoa':'Guipúzcoa','La Coruña':'A Coruña','Orense':'Ourense'};return aliases[raw]||raw;}
