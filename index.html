@@ -1209,14 +1209,14 @@ function calculateManualTest(){
  const exposure=document.querySelector('input[name="testExposure"]:checked')?.value||'unknown';
  const windRelation=wd==='offshore'?'offshore':wd==='cross'?'cross':'onshore';
  const protectionPenalty=exposure==='exposed'?8:exposure==='some'?4:0;
- const energyKj=estimateWaveEnergyKj(h,p);
+ const energyKj=estimateWaveEnergyKj(h,p)??0;
  const scored=calculateConditionScores({wind:w,gust:g,wave:h,period:p,windRelation,exposure,beachRisk:false,energyKj,protectionPenalty});
  const nav=band(scored.navigationScore,scored.hard),entry=band(scored.entryScore,scored.entryHard);
  const result=$('manualTestResult');
  result.innerHTML='<div class="manual-test-results"><div class="manual-test-result" style="border-color:'+nav[1]+';background:color-mix(in srgb, '+nav[1]+' 10%, white)"><h4>🌊 Navegación</h4><div class="status">'+nav[0]+'</div><div class="score">Índice: '+scored.navigationScore+'/100</div></div><div class="manual-test-result" style="border-color:'+entry[1]+';background:color-mix(in srgb, '+entry[1]+' 10%, white)"><h4>🏖️ Entrada y salida</h4><div class="status">'+entry[0]+'</div><div class="score">Índice: '+scored.entryScore+'/100</div></div></div><p class="notice" style="margin:10px 0 0">Energía estimada: '+fmt(energyKj,1)+' kJ/m. Resultado orientativo; no sustituye la observación del mar real.</p>';
 }
 ['testWind','testGust','testWave','testPeriod'].forEach(id=>$(id).addEventListener('input',()=>{
- const value=+$ (id).value;
+ const value=+$(id).value;
  const suffix=id==='testWind'||id==='testGust'?' kn':id==='testWave'?' m':' s';
  $(''+id+'Value').textContent=fmt(value,id==='testWave'?1:id==='testPeriod'?0:1)+suffix;
 }));
