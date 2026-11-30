@@ -22,7 +22,7 @@
 .app-panels{padding-bottom:88px}
 .app-page{display:none}
 .app-page.is-active{display:block}
-.app-bottom-nav{position:fixed;z-index:5000;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#ffffffed;border-top:1px solid var(--line);box-shadow:0 -5px 20px #173f3012;backdrop-filter:blur(12px)}
+.app-bottom-nav{position:fixed;z-index:5000;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#ffffffed;border-top:1px solid var(--line);box-shadow:0 -5px 20px #173f3012;backdrop-filter:blur(12px)}
 .app-bottom-nav button{background:transparent;color:var(--muted);border-radius:12px;padding:7px 3px 5px;font-size:11px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px}
 .app-bottom-nav button .nav-icon{font-size:20px;line-height:1.2}
 .app-bottom-nav button[aria-current="page"]{background:var(--mint);color:var(--sea)}
@@ -1200,15 +1200,17 @@ $('calc').addEventListener('click',calculateSemaforo);
  const favoriteSelectField=main.querySelector('#favoriteBeaches')?.closest('.field')||null;
  const pages=document.createElement('div');pages.className='app-panels';
  const page=(id)=>{const el=document.createElement('section');el.className='app-page';el.id='page-'+id;el.setAttribute('aria-label',id);pages.appendChild(el);return el;};
- const home=page('inicio'), beaches=page('playas'), favorites=page('favoritos'), settings=page('ajustes');
- if(hero)home.appendChild(hero);
+ const home=page('inicio'), beaches=page('playas'), forecasts=page('previsiones'), favorites=page('favoritos'), settings=page('ajustes');
+ const intros={inicio:'Consulta el estado de tu playa y descubre si las condiciones acompañan para salir al agua.',playas:'Encuentra tu playa, explora el mapa y guarda tus lugares preferidos.',previsiones:'Consulta la evolución del viento y del oleaje y encuentra las mejores franjas horarias.',favoritos:'Ten siempre a mano tus playas guardadas y accede rápidamente a sus condiciones.',ajustes:'Personaliza la consulta y descubre cómo funciona la orientación de SUP Fácil.'};
+ function addPageHeader(target,id){if(!hero)return;const header=hero.cloneNode(true);header.classList.add('section-hero');const intro=header.querySelector('.hero-copy p');if(intro)intro.textContent=intros[id]||intros.inicio;target.appendChild(header);}
+ addPageHeader(home,'inicio');addPageHeader(beaches,'playas');addPageHeader(forecasts,'previsiones');addPageHeader(favorites,'favoritos');addPageHeader(settings,'ajustes');hero.remove();
  const beachBar=document.createElement('div');beachBar.className='home-beach';
  beachBar.innerHTML='<div><small>PLAYA SELECCIONADA</small><strong id="homeBeachName">Selecciona una playa</strong></div><button type="button" id="goToBeaches">Cambiar playa</button>';
  home.appendChild(beachBar);
  if(out)home.appendChild(out);
- if(best){best.open=true;home.appendChild(best);}
- if(hourly)home.appendChild(hourly);
- if(forecast)home.appendChild(forecast);
+ if(best){best.open=true;forecasts.appendChild(best);}
+ if(hourly)forecasts.appendChild(hourly);
+ if(forecast)forecasts.appendChild(forecast);
  if(selection)beaches.appendChild(selection);
  if(favoriteSelectField){
    const heading=document.createElement('h2');heading.className='page-heading';heading.textContent='Tus playas favoritas';
@@ -1228,7 +1230,7 @@ $('calc').addEventListener('click',calculateSemaforo);
  if(footer)settings.appendChild(footer);
  main.appendChild(pages);
  const nav=document.createElement('nav');nav.className='app-bottom-nav';nav.id='appBottomNav';nav.setAttribute('aria-label','Navegación principal');
- const items=[['inicio','⌂','Inicio'],['playas','⌖','Playas'],['favoritos','♡','Favoritos'],['ajustes','⚙','Ajustes']];
+ const items=[['inicio','⌂','Inicio'],['playas','⌖','Playas'],['previsiones','☀','Previsiones'],['favoritos','♡','Favoritos'],['ajustes','⚙','Ajustes']];
  items.forEach(([id,icon,label],i)=>{const b=document.createElement('button');b.type='button';b.dataset.page=id;b.innerHTML='<span class="nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.setAttribute('aria-current',i===0?'page':'false');b.addEventListener('click',()=>show(id));nav.appendChild(b);});
  main.appendChild(nav);
  function show(id){pages.querySelectorAll('.app-page').forEach(p=>p.classList.toggle('is-active',p.id==='page-'+id));nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===id?'page':'false'));window.scrollTo({top:0,behavior:'auto'});if(id==='playas'&&typeof beachMap!=='undefined'&&beachMap&&typeof beachMap.invalidateSize==='function')setTimeout(()=>{beachMap.invalidateSize({pan:false});beachMap.setView(beachCoords[sel.value]||[36.65,-4.1],beachMap.getZoom(),{animate:false});},180);}
